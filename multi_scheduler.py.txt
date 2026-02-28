@@ -1,0 +1,87 @@
+from telethon import TelegramClient
+from telethon.tl.functions.messages import GetFullChatRequest
+import json
+import asyncio
+import datetime
+
+# Load all accounts from accounts.json
+with open("accounts.json", "r") as f:
+    all_accounts = json.load(f)
+
+# Load active accounts from text file
+with open("active_accounts.txt", "r") as f:
+    active_list = [x.strip() for x in f.readlines()]
+
+# Filter only active accounts
+accounts = [acc for acc in all_accounts if acc["session"] in active_list]
+
+clients = []
+
+
+# AUTO‑COLLECT GROUPS (groups only, and only where sending is allowed)
+async def get_my_groups(client):
+    groups = []
+    dialogs = await client.get_dialogs()
+
+    for d in dialogs:
+        if d.is_group:  # no channels
+
+            try:
+                # Check if sending messages is allowed
+                full_chat = await client(GetFullChatRequest(d.entity.id))
+                banned_rights = full_chat.full_chat.default_banned_rights
+
+                if hasattr(banned_rights, "send_messages") and banned_rights.send_messages:
+                    continue  # skip if not allowed
+            except:
+                continue
+
+            groups.append(d.entity.id)
+
+    return groups
+
+
+# BROADCAST MESSAGE
+async def broadcast(client, message):
+    groups = await get_my_groups(client)
+    print("Sending to", len(groups), "groups")
+
+    for g in groups:
+        try:
+            await client.send_message(g, message)
+            await asyncio.sleep(3)  # safe delay
+        except Exception as e:
+            print("Error:", e)
+
+
+# SCHEDULER LOOP
+async def scheduler():
+    while True:
+        now = datetime.datetime.now().strftime("%H:%M")
+
+        for idx, acc in enumerate(accounts):
+            client = clients[idx]
+
+            for time_set, message in acc["schedule"]:
+                if now == time_set:
+                    print("Scheduled broadcast for", acc["session"])
+                    await broadcast(client, message)
+                    await asyncio.sleep(60)  # avoid repeating within same minute
+
+        await asyncio.sleep(1)
+
+
+# START ALL ACCOUNTS
+async def run_all():
+    for acc in accounts:
+        client = TelegramClient(acc["session"], acc["api_id"], acc["api_hash"])
+        await client.start()
+        clients.append(client)
+        print("Started:", acc["session"])
+
+    print("All active accounts running...")
+    asyncio.create_task(scheduler())
+    await asyncio.gather(*[client.run_until_disconnected() for client in clients])
+
+
+asyncio.run(run_all())

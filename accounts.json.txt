@@ -1,0 +1,20 @@
+[
+  {
+    "session": "acc1",
+    "api_id": 33533158,
+    "api_hash": "d8fdbd3820e05e10909878dac2016819",
+    "schedule": [
+      ["08:00", "全球第一手 CVV US,JP,MX,TW 還有其他人。24小時服務。請查看我的個人資料。"],
+      ["20:00", "全球第一手 CVV US,JP,MX,TW 還有其他人。24小時服務。請查看我的個人資料。"]
+    ]
+  },
+  {
+    "session": "acc2",
+    "api_id": 33582618,
+    "api_hash": "eccd21c72ca397474da9d1ef6b6d71d4",
+    "schedule": [
+      ["12:00", "每日更新600多萬份來US MX TW AU AE JP CA IT SA、及全球其他國家的CCS+CVV資料。一手優質資料庫, 完整資訊 (兩個都 C & D). 保證生存 。點擊我的個人資料"],
+      ["22:00", "每日更新600多萬份來US MX TW AU AE JP CA IT SA、及全球其他國家的CCS+CVV資料。一手優質資料庫, 完整資訊 (兩個都 C & D). 保證生存 。點擊我的個人資料"]
+    ]
+  }
+]
